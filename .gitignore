@@ -1,0 +1,16 @@
+.vs/
+*.vcxproj.user
+*.suo
+*.user
+*.db
+*.opendb
+
+
+Debug/
+Release/
+x64/
+*.obj
+*.exe
+*.dll
+*.pdb
+*.log
