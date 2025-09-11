@@ -1,20 +1,20 @@
 #include "Interface.h"
-#include "resource.h"  // si usas iconos, menús, etc.
+#include "resource.h"
 #include <cstdio>
 
-AppWindow::AppWindow(HINSTANCE hInstance) : hInst(hInstance), hWnd(nullptr) {
+Interface::Interface(HINSTANCE hInstance) : hInst(hInstance), hWnd(nullptr) {
     LoadStringW(hInst, IDS_APP_TITLE, szTitle, 100);
     LoadStringW(hInst, IDC_LANGUAGENATURALTOCTRANSLATOR, szWindowClass, 100);
 }
 
-ATOM AppWindow::RegisterClass() {
+ATOM Interface::RegisterClass() {
     WNDCLASSEXW wcex{};
     wcex.cbSize = sizeof(WNDCLASSEX);
 
     wcex.style = CS_HREDRAW | CS_VREDRAW;
-    wcex.lpfnWndProc = AppWindow::WndProc;
+    wcex.lpfnWndProc = Interface::WndProc;
     wcex.cbClsExtra = 0;
-    wcex.cbWndExtra = sizeof(AppWindow*);
+    wcex.cbWndExtra = sizeof(Interface*);
     wcex.hInstance = hInst;
     wcex.hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_LANGUAGENATURALTOCTRANSLATOR));
     wcex.hCursor = LoadCursor(nullptr, IDC_ARROW);
@@ -26,7 +26,7 @@ ATOM AppWindow::RegisterClass() {
     return RegisterClassExW(&wcex);
 }
 
-bool AppWindow::Init(int nCmdShow) {
+bool Interface::Init(int nCmdShow) {
     RegisterClass();
 
     hWnd = CreateWindowW(szWindowClass, szTitle, WS_OVERLAPPEDWINDOW,
@@ -40,7 +40,7 @@ bool AppWindow::Init(int nCmdShow) {
     return true;
 }
 
-int AppWindow::Run() {
+int Interface::Run() {
     MSG msg{};
     HACCEL hAccelTable = LoadAccelerators(hInst, MAKEINTRESOURCE(IDC_LANGUAGENATURALTOCTRANSLATOR));
 
@@ -53,7 +53,7 @@ int AppWindow::Run() {
     return (int)msg.wParam;
 }
 
-void AppWindow::LoadFile(const wchar_t* path) {
+void Interface::LoadFile(const wchar_t* path) {
     fileContent.clear();
 
     FILE* f = nullptr;
@@ -67,19 +67,57 @@ void AppWindow::LoadFile(const wchar_t* path) {
     else {
         MessageBox(hWnd, L"No se pudo abrir el archivo", L"Error", MB_OK | MB_ICONERROR);
     }
+
 }
 
-LRESULT CALLBACK AppWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
-    AppWindow* pThis;
+void Interface::generateFileCPP(const std::wstring& fileName, const std::wstring& content)
+{
+
+    std::ofstream file(fileName, std::ios::binary);
+    if (!file.is_open()) {
+        MessageBox(hWnd, L"No se pudo crear el archivo", L"Error", MB_OK | MB_ICONERROR);
+        return;
+    }
+
+    const unsigned char bom[] = { 0xEF, 0xBB, 0xBF };
+    file.write((char*)bom, sizeof(bom));
+
+    std::wstring_convert<std::codecvt_utf8<wchar_t>> conv;
+    std::string utf8Content = conv.to_bytes(content);
+
+    file.write(utf8Content.c_str(), utf8Content.size());
+
+    file.close();
+    MessageBox(hWnd, L"Archivo .cpp generado correctamente", L"Éxito", MB_OK | MB_ICONINFORMATION);
+}
+
+
+bool Interface::showMessage()
+{
+    std::wistringstream fileStream(fileContent);
+    wstring line;
+    while (getline(fileStream, line)) {
+        wistringstream iss(line);
+        wstring word;
+        
+
+        while (iss >> word) {
+            if(word == L"") return true;
+        }
+    } return false;
+}
+
+LRESULT CALLBACK Interface::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
+    Interface* pThis;
 
     if (message == WM_NCCREATE) {
         CREATESTRUCT* cs = (CREATESTRUCT*)lParam;
-        pThis = (AppWindow*)cs->lpCreateParams;
+        pThis = (Interface*)cs->lpCreateParams;
         SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)pThis);
         pThis->hWnd = hWnd;
     }
     else {
-        pThis = (AppWindow*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
+        pThis = (Interface*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
     }
 
     if (pThis) {
@@ -89,7 +127,7 @@ LRESULT CALLBACK AppWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
     return DefWindowProc(hWnd, message, wParam, lParam);
 }
 
-LRESULT CALLBACK AppWindow::InstanceWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
+LRESULT CALLBACK Interface::InstanceWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
     switch (message) {
     case WM_CREATE:
         CreateWindowW(L"BUTTON", L"Mi Botón",
@@ -99,6 +137,10 @@ LRESULT CALLBACK AppWindow::InstanceWndProc(HWND hWnd, UINT message, WPARAM wPar
         CreateWindowW(L"BUTTON", L"Abrir archivo",
             WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_DEFPUSHBUTTON,
             50, 100, 120, 30, hWnd, (HMENU)2, hInst, nullptr);
+        CreateWindowW(L"BUTTON", L"Generar archivo",
+            WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_DEFPUSHBUTTON,
+            50, 150, 150, 30, hWnd, (HMENU)3, hInst, nullptr);
+
         break;
 
     case WM_COMMAND: {
@@ -124,6 +166,11 @@ LRESULT CALLBACK AppWindow::InstanceWndProc(HWND hWnd, UINT message, WPARAM wPar
                 LoadFile(szFile);
                 MessageBox(hWnd, fileContent.c_str(), L"Contenido del archivo", MB_OK);
             }
+            break;
+        }
+        case 3: {
+            
+            generateFileCPP(L"Ejemplo.cpp", fileContent);
             break;
         }
         default:

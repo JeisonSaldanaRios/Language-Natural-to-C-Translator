@@ -8,7 +8,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
 
-    AppWindow app(hInstance);
+    Interface app(hInstance);
 
     if (!app.Init(nCmdShow))
         return FALSE;
