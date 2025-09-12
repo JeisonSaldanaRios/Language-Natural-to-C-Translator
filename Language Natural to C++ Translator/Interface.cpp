@@ -70,7 +70,7 @@ void Interface::LoadFile(const wchar_t* path) {
 
 }
 
-void Interface::generateFileCPP(const std::wstring& fileName, const std::wstring& content)
+void Interface::generateFileCPP(const std::wstring& fileName, std::wstring& content)
 {
 
     std::ofstream file(fileName, std::ios::binary);
@@ -89,22 +89,6 @@ void Interface::generateFileCPP(const std::wstring& fileName, const std::wstring
 
     file.close();
     MessageBox(hWnd, L"Archivo .cpp generado correctamente", L"Éxito", MB_OK | MB_ICONINFORMATION);
-}
-
-
-bool Interface::showMessage()
-{
-    std::wistringstream fileStream(fileContent);
-    wstring line;
-    while (getline(fileStream, line)) {
-        wistringstream iss(line);
-        wstring word;
-        
-
-        while (iss >> word) {
-            if(word == L"") return true;
-        }
-    } return false;
 }
 
 LRESULT CALLBACK Interface::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
@@ -164,7 +148,15 @@ LRESULT CALLBACK Interface::InstanceWndProc(HWND hWnd, UINT message, WPARAM wPar
 
             if (GetOpenFileName(&ofn)) {
                 LoadFile(szFile);
+                List list;
+                list.generateDefaultValues();
+                if (list.ValidateInstruction(fileContent)) {
                 MessageBox(hWnd, fileContent.c_str(), L"Contenido del archivo", MB_OK);
+                }
+                else
+                {
+                    MessageBox(hWnd, L"Error de validación", L"Error", MB_OK | MB_ICONERROR);
+                }
             }
             break;
         }

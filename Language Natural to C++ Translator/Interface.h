@@ -33,8 +33,6 @@ public:
     int Run();
     void LoadFile(const wchar_t* path);
 
-    void generateFileCPP(const std::wstring& nombreArchivo, const std::wstring& contenido);
-
-    bool showMessage();
+    void generateFileCPP(const std::wstring& nombreArchivo, std::wstring& contenido);
 
 };

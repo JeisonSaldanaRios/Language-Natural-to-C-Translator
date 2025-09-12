@@ -1,4 +1,5 @@
 #include "List.h"
+#include <sstream>
 
 List::List()
 {
@@ -38,4 +39,34 @@ bool List::isValidValue(std::string value)
 		assistant = assistant->getNext();
 	}
 	return false;
+}
+
+bool List::ValidateInstruction(std::wstring& content)
+{
+	std::wstringstream ss(content);
+	std::wstring word;
+
+	while (ss >> word)
+	{
+		std::string value(word.begin(), word.end());
+
+		if (!value.empty() && value[0] >= '0' && value[0] <= '9')
+		{
+			continue;
+		}
+		if (!isValidValue(value))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+void List::generateDefaultValues()
+{
+	add("sumar");
+	add("restar");
+	add("multiplicar");
+	add("dividir");
+	add("resultado");
+	add("y");
 }
