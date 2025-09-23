@@ -21,6 +21,7 @@ private:
     WCHAR szTitle[100];
     WCHAR szWindowClass[100];
     wstring fileContent;
+    bool fileOpened;
 
     static LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
     LRESULT CALLBACK InstanceWndProc(HWND, UINT, WPARAM, LPARAM);

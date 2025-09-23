@@ -15,7 +15,7 @@ void List::add(std::string value)
 	{
 		head = newNode;
 	}
-	else
+	else 
 	{
 		Node* assistant = head;
 		while (assistant->getNext() != nullptr)

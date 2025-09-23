@@ -5,6 +5,7 @@
 Interface::Interface(HINSTANCE hInstance) : hInst(hInstance), hWnd(nullptr) {
     LoadStringW(hInst, IDS_APP_TITLE, szTitle, 100);
     LoadStringW(hInst, IDC_LANGUAGENATURALTOCTRANSLATOR, szWindowClass, 100);
+    fileOpened = false;
 }
 
 ATOM Interface::RegisterClass() {
@@ -118,7 +119,7 @@ LRESULT CALLBACK Interface::InstanceWndProc(HWND hWnd, UINT message, WPARAM wPar
             WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_DEFPUSHBUTTON,
             50, 50, 100, 30, hWnd, (HMENU)1, hInst, nullptr);
 
-        CreateWindowW(L"BUTTON", L"Abrir archivo",
+        CreateWindowW(L"BUTTON", L"Cargar archivo",
             WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_DEFPUSHBUTTON,
             50, 100, 120, 30, hWnd, (HMENU)2, hInst, nullptr);
         CreateWindowW(L"BUTTON", L"Generar archivo",
@@ -152,6 +153,7 @@ LRESULT CALLBACK Interface::InstanceWndProc(HWND hWnd, UINT message, WPARAM wPar
                 list.generateDefaultValues();
                 if (list.ValidateInstruction(fileContent)) {
                 MessageBox(hWnd, fileContent.c_str(), L"Contenido del archivo", MB_OK);
+                fileOpened = true;
                 }
                 else
                 {
@@ -161,8 +163,14 @@ LRESULT CALLBACK Interface::InstanceWndProc(HWND hWnd, UINT message, WPARAM wPar
             break;
         }
         case 3: {
-            
-            generateFileCPP(L"Ejemplo.cpp", fileContent);
+            if(fileOpened)
+            {
+                generateFileCPP(L"Ejemplo.cpp", fileContent);
+            }
+            else
+            {
+                MessageBox(hWnd, L"Error! Archivo no cargado", L"Error", MB_OK | MB_ICONERROR);
+            }
             break;
         }
         default:
