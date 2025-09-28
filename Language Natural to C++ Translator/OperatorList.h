@@ -5,10 +5,11 @@ private:
 	Node* head;
 
 public:
-	OperatorList();
+	OperatorList(std::string data);
 	void add(std::string node);
-	bool searchValue(std::string value);
-	bool isValidValue(std::string value);
-	bool ValidateInstruction(std::wstring& content);
-	void generateDefaultValues();
+	bool existValue(std::string value);
+	bool validateInstruction(std::wstring& content);
+	bool isNumber(std::string number);
+	bool isWord(std::string number);
+	void generateDefaultValues(std::string data);
 };

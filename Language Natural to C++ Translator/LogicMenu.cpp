@@ -3,23 +3,61 @@ LogicMenu::LogicMenu(wstring instructions)
 {
 	this->fail = NULL;
 	this->instructions = instructions;
-	operation = OperatorList();
-	structure = StructureList();
-	variable = VariableList();
+	operation[0] = new OperatorList("operation");
+	operation[1] = new OperatorList("structure");
+	operation[2] = new OperatorList("auxiliar");
+	operation[3] = new OperatorList("condition");
+	operation[4] = new OperatorList("operation");
+	
 }
 
 bool LogicMenu::searchValues()
 {
-	if (operation.ValidateInstruction(instructions) || structure.ValidateInstruction(instructions) || variable.ValidateInstruction(instructions))
+	std::wstringstream ss(instructions);
+	std::wstring word;
+
+	while (ss >> word)
 	{
-		return true;
+		std::string value(word.begin(), word.end());
+		if (value.empty()) return false;
+
+		if (operation[0]->isNumber(value)) continue;
+
+		bool found = false;
+		for (int i = 0; i < 5; i++)
+		{
+			if (operation[i]->existValue(value))
+			{
+				found = true;
+				break;
+			}
+		}
+
+		if (!found) return false;
 	}
+
+	return true;
 }
+
 
 int LogicMenu::ValueNotFound()
 {
 	return fail;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool LogicMenu::findByText(string text, string value)
 {
 	istringstream stream(text);

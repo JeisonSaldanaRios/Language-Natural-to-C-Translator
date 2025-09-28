@@ -11,9 +11,7 @@ class LogicMenu
 private:
 	int fail;
 	wstring instructions;
-	VariableList variable;
-	OperatorList operation;
-	StructureList structure;
+	OperatorList* operation[5];
 
 public:
 	LogicMenu(wstring instructions);

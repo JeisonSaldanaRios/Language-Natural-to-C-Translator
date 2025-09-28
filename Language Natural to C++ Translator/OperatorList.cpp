@@ -1,10 +1,10 @@
 #include "OperatorList.h"
 #include <sstream>
 
-OperatorList::OperatorList()
+OperatorList::OperatorList(std::string data)
 {
 	this->head = nullptr;
-	generateDefaultValues();
+	generateDefaultValues(data);
 
 }
 
@@ -27,18 +27,7 @@ void OperatorList::add(std::string value)
 		assistant->setNext(newNode);
 	}
 }
-bool OperatorList::searchValue(std::string value)
-{
-	if (!head) return false;
-	Node* newNode = head;
-	while (!newNode)
-	{
-		if (newNode->getValue() == value) return true;
-		newNode = newNode->getNext();
-	}
-	return false;
-}
-bool OperatorList::isValidValue(std::string value)
+bool OperatorList::existValue(std::string value)
 {
 	if (head->getValue() == value)
 	{
@@ -53,7 +42,7 @@ bool OperatorList::isValidValue(std::string value)
 	return false;
 }
 
-bool OperatorList::ValidateInstruction(std::wstring& content)
+bool OperatorList::validateInstruction(std::wstring& content)
 {
 	std::wstringstream ss(content);
 	std::wstring word;
@@ -61,31 +50,69 @@ bool OperatorList::ValidateInstruction(std::wstring& content)
 	while (ss >> word)
 	{
 		std::string value(word.begin(), word.end());
-
-		if (!value.empty() && value[0] >= '0' && value[0] <= '9')
-		{
-			continue;
-		}
-		if (!isValidValue(value))
-		{
-			return false;
-		}
+		if (value.empty()) return false;
+		if (isNumber(value)) continue;
+		if (existValue(value) && isWord(value)) continue;
+		return false;
 	}
 	return true;
 }
-void OperatorList::generateDefaultValues()
+bool OperatorList::isNumber(std::string number)
 {
-	add("sumar");
-	add("restar");
-	add("multiplicar");
-	add("dividir");
-	add("resultado");
-	add("y");
-	add("o");
-	add("condición");
-	add("igual a");
-	add("diferente de");
-	add("mayor que");
-	add("menor que");
+	int count = 0;
+	while (number[count] != '\0') {
+		if (number[count] < '0' || number[count] > '9') return false;
+		count++;
+	}
+	return true;
+}
+bool OperatorList::isWord(std::string word)
+{
+	int count = 0;
+	while (word[count] != '\0') {
+		if (word[count] >= '0' && word[count] <= '9') return false;
+		count++;
+	}
+	return true;
+}
+
+void OperatorList::generateDefaultValues(std::string data)
+{
+	if (data == "operation")
+	{
+		add("sumar");
+		add("restar");
+		add("multiplicar");
+		add("dividir");
+
+
+
+		add("resultado");
+	}
+	else if (data == "structure")
+	{
+		add("mientras");
+		add("repetir");
+		add("hasta");
+		add("para");
+	}
+	else if (data == "auxiliar")
+	{
+		add("y");
+		add("o");
+		add("a");
+		add("de");
+		add("que");
+
+	}
+	else if (data == "condition")
+	{
+		add("condición");
+		add("igual");
+		add("diferente");
+		add("mayor");
+		add("menor");
+	}
+
 
 }

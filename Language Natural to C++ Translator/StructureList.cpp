@@ -3,6 +3,7 @@
 StructureList::StructureList()
 {
 	this->head = nullptr;
+	generateDefaultValues();
 }
 void StructureList::add(std::string value)
 {
@@ -71,7 +72,9 @@ bool StructureList::ValidateInstruction(std::wstring& content)
 }
 void StructureList::generateDefaultValues()
 {
-	add("while(){\n\n}");
-	add("do{\n\n}\nwhile()");
-	add("for(;;){\n\n}");
+
 }
+
+	//add("while(){\n\n}");
+	//add("do{\n\n}\nwhile()");
+	//add("for(;;){\n\n}");
