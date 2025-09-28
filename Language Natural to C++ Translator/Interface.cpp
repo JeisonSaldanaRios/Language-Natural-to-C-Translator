@@ -149,9 +149,8 @@ LRESULT CALLBACK Interface::InstanceWndProc(HWND hWnd, UINT message, WPARAM wPar
 
             if (GetOpenFileName(&ofn)) {
                 LoadFile(szFile);
-                List list;
-                list.generateDefaultValues();
-                if (list.ValidateInstruction(fileContent)) {
+                LogicMenu menu = LogicMenu(fileContent);
+                if (menu.searchValues()) {
                 MessageBox(hWnd, fileContent.c_str(), L"Contenido del archivo", MB_OK);
                 fileOpened = true;
                 }

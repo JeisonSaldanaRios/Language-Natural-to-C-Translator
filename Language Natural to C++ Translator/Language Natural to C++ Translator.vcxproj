@@ -128,18 +128,26 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="framework.h" />
+    <ClInclude Include="InstructionList.h" />
     <ClInclude Include="Interface.h" />
     <ClInclude Include="Language Natural to C++ Translator.h" />
-    <ClInclude Include="List.h" />
+    <ClInclude Include="LogicMenu.h" />
+    <ClInclude Include="OperatorList.h" />
     <ClInclude Include="Node.h" />
     <ClInclude Include="Resource.h" />
+    <ClInclude Include="StructureList.h" />
     <ClInclude Include="targetver.h" />
+    <ClInclude Include="VariableList.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="InstructionList.cpp" />
     <ClCompile Include="Interface.cpp" />
     <ClCompile Include="Language Natural to C++ Translator.cpp" />
-    <ClCompile Include="List.cpp" />
+    <ClCompile Include="LogicMenu.cpp" />
+    <ClCompile Include="OperatorList.cpp" />
     <ClCompile Include="Node.cpp" />
+    <ClCompile Include="StructureList.cpp" />
+    <ClCompile Include="VariableList.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Language Natural to C++ Translator.rc" />

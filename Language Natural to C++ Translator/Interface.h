@@ -3,7 +3,7 @@
 #include <commdlg.h>
 #include <string>
 
-#include "List.h"
+#include "LogicMenu.h"
 #include <fstream>
 #include <sstream>
 

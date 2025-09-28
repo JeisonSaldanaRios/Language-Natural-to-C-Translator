@@ -1,12 +1,14 @@
-#include "List.h"
+#include "OperatorList.h"
 #include <sstream>
 
-List::List()
+OperatorList::OperatorList()
 {
 	this->head = nullptr;
+	generateDefaultValues();
+
 }
 
-void List::add(std::string value)
+void OperatorList::add(std::string value)
 {
 	Node* newNode = new Node();
 	newNode->setValue(value);
@@ -25,8 +27,18 @@ void List::add(std::string value)
 		assistant->setNext(newNode);
 	}
 }
-
-bool List::isValidValue(std::string value)
+bool OperatorList::searchValue(std::string value)
+{
+	if (!head) return false;
+	Node* newNode = head;
+	while (!newNode)
+	{
+		if (newNode->getValue() == value) return true;
+		newNode = newNode->getNext();
+	}
+	return false;
+}
+bool OperatorList::isValidValue(std::string value)
 {
 	if (head->getValue() == value)
 	{
@@ -41,7 +53,7 @@ bool List::isValidValue(std::string value)
 	return false;
 }
 
-bool List::ValidateInstruction(std::wstring& content)
+bool OperatorList::ValidateInstruction(std::wstring& content)
 {
 	std::wstringstream ss(content);
 	std::wstring word;
@@ -61,7 +73,7 @@ bool List::ValidateInstruction(std::wstring& content)
 	}
 	return true;
 }
-void List::generateDefaultValues()
+void OperatorList::generateDefaultValues()
 {
 	add("sumar");
 	add("restar");
@@ -69,4 +81,11 @@ void List::generateDefaultValues()
 	add("dividir");
 	add("resultado");
 	add("y");
+	add("o");
+	add("condición");
+	add("igual a");
+	add("diferente de");
+	add("mayor que");
+	add("menor que");
+
 }
