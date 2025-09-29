@@ -75,10 +75,10 @@ bool VariableList::ValidateInstruction(std::wstring& content)
 }
 void VariableList::generateDefaultValues()
 {
-	add("sumar");
-	add("restar");
-	add("multiplicar");
-	add("dividir");
-	add("resultado");
+	add("entero");
+	add("decimal");
+	add("texto");
+	add("caracter");
+	add("booleano");
 	add("y");
 }

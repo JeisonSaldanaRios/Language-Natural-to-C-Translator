@@ -113,6 +113,16 @@ void OperatorList::generateDefaultValues(std::string data)
 		add("mayor");
 		add("menor");
 	}
+	else if (data == "creation")
+	{
+		add("crear");
+		add("variable");
+		add("entero");
+		add("decimal");
+		add("texto");
+		add("caracter");
+		add("booleano");
+	}
 
 
 }

@@ -150,7 +150,8 @@ LRESULT CALLBACK Interface::InstanceWndProc(HWND hWnd, UINT message, WPARAM wPar
             if (GetOpenFileName(&ofn)) {
                 LoadFile(szFile);
                 LogicMenu menu = LogicMenu(fileContent);
-                if (menu.searchValues()) {
+                if (menu.isValidText()) {
+                    fileResults = menu.getResultsFile();
                 MessageBox(hWnd, fileContent.c_str(), L"Contenido del archivo", MB_OK);
                 fileOpened = true;
                 }
@@ -164,7 +165,7 @@ LRESULT CALLBACK Interface::InstanceWndProc(HWND hWnd, UINT message, WPARAM wPar
         case 3: {
             if(fileOpened)
             {
-                generateFileCPP(L"Ejemplo.cpp", fileContent);
+                generateFileCPP(L"Ejemplo.cpp", fileResults);
             }
             else
             {
