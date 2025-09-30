@@ -5,7 +5,6 @@
 VariableList::VariableList()
 {
 	this->head = nullptr;
-	generateDefaultValues();
 
 }
 void VariableList::add(std::string value)

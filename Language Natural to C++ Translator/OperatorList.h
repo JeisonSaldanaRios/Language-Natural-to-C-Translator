@@ -11,5 +11,6 @@ public:
 	bool validateInstruction(std::wstring& content);
 	bool isNumber(std::string number);
 	bool isWord(std::string number);
+	std::string getValues(std::string value);
 	void generateDefaultValues(std::string data);
 };

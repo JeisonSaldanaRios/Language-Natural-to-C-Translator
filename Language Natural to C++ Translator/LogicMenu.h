@@ -12,13 +12,16 @@ private:
 	int fail;
 	wstring instructions;
 	OperatorList* operation[5];
-	wstring results;
-	string variables;
+	VariableList variables;
+	string results;
+	string resultsByString;
 
 public:
 	LogicMenu(wstring instructions);
 	bool isValidText();
-	bool searchByLine(wstring line);
+	bool searchByLine(wstring line, int count);
+	void setOperations(string value, int order);
+	void setValues(string value, int order);
 	int searchCategory(string value);
 	bool inOrderOperation(int order, string value, bool isNumber);
 	bool isCreateVariable(int order, string value);

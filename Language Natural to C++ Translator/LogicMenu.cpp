@@ -8,21 +8,22 @@ LogicMenu::LogicMenu(wstring instructions)
 	operation[2] = new OperatorList("auxiliar");
 	operation[3] = new OperatorList("condition");
 	operation[4] = new OperatorList("creation");
-	variables = "";
+	resultsByString = "";
 	
 }
 bool LogicMenu::isValidText()
 {
 	std::wstringstream ss(instructions);
 	std::wstring line;
-
+	int count = 0;
 	while (std::getline(ss, line))
 	{
-		if(!searchByLine(line)) return false;
+		if(!searchByLine(line, count)) return false;
+		count++;
 	}
 	return true;
 }
-bool LogicMenu::searchByLine(wstring line)
+bool LogicMenu::searchByLine(wstring line, int count)
 {
 	std::wstringstream ss(line);
 	std::wstring word;
@@ -30,6 +31,7 @@ bool LogicMenu::searchByLine(wstring line)
 	bool isNumber = false;
 	int flag = 0;
 	bool staticFlag = false;
+	bool isInOrderWord = false;
 
 	while (ss >> word)
 	{
@@ -40,19 +42,22 @@ bool LogicMenu::searchByLine(wstring line)
 		if(order == 0) flag = searchCategory(value);
 		if (flag == 0 && order <= 4 && inOrderOperation(order, value, isNumber))
 		{
+			if (order != 2) setOperations(value, order);
 			order++;
-			flag = 1;
+			flag = 0;
 			continue;
 		}
 		if (flag == 4 && order <= 4 && isCreateVariable(order, value))
 		{
-			if (order == 2 || order == 3) variables = createVariable(value) + " " + variables;
+			if (order == 2 || order == 3) setValues(value, order);
 			order++;
 			flag = 4;
 			continue;
+
 		}
-		if (inOrderWords(value, order))
+		if ((isInOrderWord || order == 0) && inOrderWords(value, order))
 		{
+			isInOrderWord = true;
 			order++;
 			 continue;
 		}
@@ -60,6 +65,30 @@ bool LogicMenu::searchByLine(wstring line)
 	}
 	//validar tamaño de cada wea
 	return true;
+}
+void LogicMenu::setOperations(string value, int order)
+{
+	if (order == 0) resultsByString = operation[0]->getValues(value);
+	if (order == 1) resultsByString = value + " " + resultsByString;
+	if (order == 3)
+	{
+		results += resultsByString + " " + value + "\n";
+		resultsByString = "";
+	}
+}
+void LogicMenu::setValues(string value, int order)
+{
+	
+	if (order == 2)
+	{
+		resultsByString = value;
+	}
+	if (order == 3)
+	{
+		results += createVariable(value) + " " + resultsByString + ";\n";
+		resultsByString = "";
+	}
+
 }
 int LogicMenu::searchCategory(string value)
 {
@@ -76,9 +105,8 @@ int LogicMenu::searchCategory(string value)
 bool LogicMenu::inOrderOperation(int order, string value, bool isNumber)
 {
 	if (order == 0 && (value == "sumar" || value == "restar" || value == "multiplicar" || value == "dividir")) return true;
-	if (order == 1 && isNumber) return true;
+	if (order == 1 || order == 3) return true;
 	if (order == 2 && value == "y") return true;
-	if (order == 3 && isNumber) return true;
 	return false;
 }
 bool LogicMenu::isCreateVariable(int order, string value)
@@ -99,7 +127,7 @@ string LogicMenu::createVariable(string value)
 }
 wstring LogicMenu::getResultsFile()
 {
-	wstring ws(variables.begin(), variables.end());
+	wstring ws(results.begin(), results.end());
 	return ws;
 }
 bool LogicMenu::inOrderWords(string value, int order)
@@ -108,23 +136,32 @@ bool LogicMenu::inOrderWords(string value, int order)
 	if (order == 1 && (value == "inicial" || value == "valor"))return true;
 	if (order == 2)
 	{
-		variables = variables + "= " + value + ";";
+		results = results.substr(0, results.size() - 2);
+		results += " = " + value + ";\n";
 		return true;
 	}
 	return false;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int LogicMenu::ValueNotFound()
 {
 	return fail;
 }
-
-
-
-
-
-
-
-
 
 
 

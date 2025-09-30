@@ -75,7 +75,13 @@ bool OperatorList::isWord(std::string word)
 	}
 	return true;
 }
-
+std::string OperatorList::getValues(std::string value)
+{
+	if (value == "sumar") return "+";
+	if (value == "restar") return "-";
+	if (value == "multiplicar") return "*";
+	if (value == "dividir") return "/";
+}
 void OperatorList::generateDefaultValues(std::string data)
 {
 	if (data == "operation")
