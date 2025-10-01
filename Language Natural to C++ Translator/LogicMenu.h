@@ -1,10 +1,10 @@
 #pragma once
-#include "StructureList.h"
 #include "VariableList.h"
 #include "OperatorList.h"
 #include <sstream>
 #include <string>
 #include <iostream>
+#include "Stack.h"
 using namespace std;
 class LogicMenu
 {
@@ -14,8 +14,9 @@ private:
 	OperatorList* operation[5];
 	VariableList variables;
 	string results;
+	string assistantResults;
 	string resultsByString;
-	string conditions; //pilaaaa
+	Stack conditions;
 
 public:
 	LogicMenu(wstring instructions);
@@ -30,7 +31,7 @@ public:
 	string createVariable(string value);
 	wstring getResultsFile();
 	bool inOrderWords(string value, int order);
-	bool isCondition(string value, int order);
+	void setCondition();
 	int ValueNotFound();
 
 	bool findByText(string text, string value);

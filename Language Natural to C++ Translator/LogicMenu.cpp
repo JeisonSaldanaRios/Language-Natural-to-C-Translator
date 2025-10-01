@@ -1,5 +1,5 @@
 #include "LogicMenu.h"
-LogicMenu::LogicMenu(wstring instructions)
+LogicMenu::LogicMenu(wstring instructions) : conditions(5)
 {
 	this->fail = NULL;
 	this->instructions = instructions;
@@ -13,10 +13,10 @@ LogicMenu::LogicMenu(wstring instructions)
 }
 bool LogicMenu::isValidText()
 {
-	std::wstringstream ss(instructions);
-	std::wstring line;
+	wstringstream ss(instructions);
+	wstring line;
 	int count = 0;
-	while (std::getline(ss, line))
+	while (getline(ss, line))
 	{
 		if(!searchByLine(line, count)) return false;
 		count++;
@@ -25,8 +25,8 @@ bool LogicMenu::isValidText()
 }
 bool LogicMenu::searchByLine(wstring line, int count)
 {
-	std::wstringstream ss(line);
-	std::wstring word;
+	wstringstream ss(line);
+	wstring word;
 	int order = 0;
 	bool isNumber = false;
 	int flag = 0;
@@ -35,7 +35,7 @@ bool LogicMenu::searchByLine(wstring line, int count)
 
 	while (ss >> word)
 	{
-		std::string value(word.begin(), word.end());
+		string value(word.begin(), word.end());
 		if (value.empty()) return false;
 		if (operation[0]->isNumber(value)) isNumber = true;
 		if (operation[0]->isWord(value)) isNumber = false;
@@ -110,8 +110,9 @@ int LogicMenu::searchCategory(string value)
 }
 bool LogicMenu::InOrderStructure(int &order, string value)
 {
-	if (order == 0 && (value == "mientras" || value == "repetir" || value == "para")) return true;
-	if (order == 2 && (operation[0]->isNumber(value) || operation[0]->isWord(value))) {
+	if (order == 0 && (value == "mientras" || value == "repetir" || value == "para"))
+	{
+		assistantResults += operation[0]->getValues(value);
 		return true;
 	}
 	if (order == 1)
@@ -122,16 +123,26 @@ bool LogicMenu::InOrderStructure(int &order, string value)
 		}
 		else
 		{
+			resultsByString += value + " ";
 			order++;
 			return true;
 		}
 	}
+	if (order == 2) 
+	{
+		resultsByString  += value + " ";
+		return true;
+	}
+
 	if (order == 3 && operation[3]->existValue(value)) {
-		conditions = operation[3]->getValues(value);
+		resultsByString += operation[3]->getValues(value) + " ";
 		return true;
 	}
 	if (order == 4 && operation[2]->existValue(value)) return true;
 	if (order == 5 && (operation[0]->isNumber(value) || operation[0]->isWord(value))) {
+		resultsByString += value;
+		conditions.push(resultsByString);
+		setCondition();
 		return true;
 	}
 	return false;
@@ -176,24 +187,20 @@ bool LogicMenu::inOrderWords(string value, int order)
 	}
 	return false;
 }
-bool LogicMenu::isCondition(string value, int order)
+void LogicMenu::setCondition()
 {
-	if (order == 2)
+	for (int i = 0; i < assistantResults.size(); i++)
 	{
-		conditions = operation[3]->getValues(value);
-		return true;
+		if (assistantResults[i] == '(')
+		{
+			string condition = conditions.pop();
+			assistantResults.insert(i + 1, condition);
+			break;
+		}
 	}
-	if (order == 3 && operation[3]->existValue(value)) return true;
-	else
-	{
-		conditions = "";
-		return false;
-	}
+	results += assistantResults;
+	assistantResults = "";
 }
-
-
-
-
 
 
 

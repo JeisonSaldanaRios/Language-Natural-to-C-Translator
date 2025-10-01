@@ -87,6 +87,9 @@ std::string OperatorList::getValues(std::string value)
 	if (value == "diferente") return "!=";
 	if (value == "mayor") return ">";
 	if (value == "menor") return "<";
+	if (value == "mientras") return "while()\n{\n\n}\n";
+	if (value == "para") return "for()\n{\n\n}\n";
+	if (value == "repetir") return "{\n\n}\nwhile()\n";
 	return "";
 }
 void OperatorList::generateDefaultValues(std::string data)
