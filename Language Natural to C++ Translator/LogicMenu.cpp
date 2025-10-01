@@ -40,11 +40,17 @@ bool LogicMenu::searchByLine(wstring line, int count)
 		if (operation[0]->isNumber(value)) isNumber = true;
 		if (operation[0]->isWord(value)) isNumber = false;
 		if(order == 0) flag = searchCategory(value);
-		if (flag == 0 && order <= 4 && inOrderOperation(order, value, isNumber))
+		if (flag == 0 && order <= 4 && inOrderOperation(order, value))
 		{
 			if (order != 2) setOperations(value, order);
 			order++;
 			flag = 0;
+			continue;
+		}
+		if (flag == 1 && order <= 5 && InOrderStructure(order, value))
+		{
+			order++;
+			flag = 1;
 			continue;
 		}
 		if (flag == 4 && order <= 4 && isCreateVariable(order, value))
@@ -88,8 +94,8 @@ void LogicMenu::setValues(string value, int order)
 		results += createVariable(value) + " " + resultsByString + ";\n";
 		resultsByString = "";
 	}
-
 }
+
 int LogicMenu::searchCategory(string value)
 {
 	int notFound = 6;
@@ -102,7 +108,35 @@ int LogicMenu::searchCategory(string value)
 	}
 	return notFound;
 }
-bool LogicMenu::inOrderOperation(int order, string value, bool isNumber)
+bool LogicMenu::InOrderStructure(int &order, string value)
+{
+	if (order == 0 && (value == "mientras" || value == "repetir" || value == "para")) return true;
+	if (order == 2 && (operation[0]->isNumber(value) || operation[0]->isWord(value))) {
+		return true;
+	}
+	if (order == 1)
+	{
+		if (value == "hasta")
+		{
+			return true;
+		}
+		else
+		{
+			order++;
+			return true;
+		}
+	}
+	if (order == 3 && operation[3]->existValue(value)) {
+		conditions = operation[3]->getValues(value);
+		return true;
+	}
+	if (order == 4 && operation[2]->existValue(value)) return true;
+	if (order == 5 && (operation[0]->isNumber(value) || operation[0]->isWord(value))) {
+		return true;
+	}
+	return false;
+}
+bool LogicMenu::inOrderOperation(int order, string value)
 {
 	if (order == 0 && (value == "sumar" || value == "restar" || value == "multiplicar" || value == "dividir")) return true;
 	if (order == 1 || order == 3) return true;
@@ -141,6 +175,20 @@ bool LogicMenu::inOrderWords(string value, int order)
 		return true;
 	}
 	return false;
+}
+bool LogicMenu::isCondition(string value, int order)
+{
+	if (order == 2)
+	{
+		conditions = operation[3]->getValues(value);
+		return true;
+	}
+	if (order == 3 && operation[3]->existValue(value)) return true;
+	else
+	{
+		conditions = "";
+		return false;
+	}
 }
 
 

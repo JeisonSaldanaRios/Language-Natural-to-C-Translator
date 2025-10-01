@@ -81,6 +81,13 @@ std::string OperatorList::getValues(std::string value)
 	if (value == "restar") return "-";
 	if (value == "multiplicar") return "*";
 	if (value == "dividir") return "/";
+	if (value == "y")return "&&";
+	if (value == "0") return "||";
+	if (value == "igual") return "==";
+	if (value == "diferente") return "!=";
+	if (value == "mayor") return ">";
+	if (value == "menor") return "<";
+	return "";
 }
 void OperatorList::generateDefaultValues(std::string data)
 {
@@ -104,8 +111,6 @@ void OperatorList::generateDefaultValues(std::string data)
 	}
 	else if (data == "auxiliar")
 	{
-		add("y");
-		add("o");
 		add("a");
 		add("de");
 		add("que");
@@ -113,7 +118,6 @@ void OperatorList::generateDefaultValues(std::string data)
 	}
 	else if (data == "condition")
 	{
-		add("condición");
 		add("igual");
 		add("diferente");
 		add("mayor");
