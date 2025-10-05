@@ -17,6 +17,7 @@ private:
 	string resultsByString;
 	string assistantResults;
 	Stack conditions;
+	VariableList variables;
 	InstructionList instruction;
 	int sizeInput;
 	int quantityInput;

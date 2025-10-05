@@ -97,6 +97,12 @@ bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 	bool isInOrderWord = false;
 	bool isCreateFunction = false;
 	bool isCall = false;
+	bool isCreateVariable = false;
+	bool isAssignment = false;
+
+	if (actualLine->getType() == "function_call") isCall = true;
+	if (actualLine->getType() == "declaration") isCreateVariable = true;
+	if (actualLine->getType() == "assignment") isAssignment = true;
 
 	while (ss >> word)
 	{
@@ -106,10 +112,8 @@ bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 		if (operation[0]->isWord(value)) isNumber = false;
 		if(order == 0) flag = searchCategory(value);
 		if (order == 0 && value == "comentario") flag = 7;
-		if (actualLine->getType() == "function_call") isCall = true;
 		if (flag == 0 && order <= 4 && inOrderOperation(order, value))
 		{
-			return true;
 			if (order != 2) setOperations(value, order);
 			order++;
 			flag = 0;
@@ -121,11 +125,19 @@ bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 			flag = 1;
 			continue;
 		}
-		if (flag == 4 && order <= 4 && isCreateVariable(order, value))
+		if (isCreateVariable)
 		{
 			if (order == 2 || order == 3) setValues(value, order);
 			order++;
 			flag = 4;
+			continue;
+
+		}
+		if (isAssignment)
+		{
+			if(order == 2) resultsByString = value + " = ";
+			if (order == 3) resultsByString += value + ";\n";
+			order++;
 			continue;
 
 		}
@@ -159,7 +171,7 @@ bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 			continue;
 		}
 		return false;
-	} 
+	}
 	if (flag == 5)
 	{
 		if (order == 1) return true;
@@ -195,15 +207,11 @@ void LogicMenu::setOperations(string value, int order)
 }
 void LogicMenu::setValues(string value, int order)
 {
-	
-	if (order == 2)
-	{
-		resultsByString = value;
-	}
+	if (order == 2) resultsByString = value;
 	if (order == 3)
 	{
-		results += createVariable(value) + " " + resultsByString + ";\n";
-		resultsByString = "";
+		variables.add(resultsByString);
+		resultsByString = createVariable(value) + " " + resultsByString + ";\n";
 	}
 }
 
@@ -344,14 +352,6 @@ void LogicMenu::createFunction(int order, string value)
 		if (order % 2) resultsByString += createVariable(value) + " ";
 		else resultsByString += value + ",";
 	}
-}
-bool LogicMenu::isCreateVariable(int order, string value)
-{
-	if (order == 0 && value == "crear") return true;
-	if (order == 1 && value == "variable") return true;
-	if (order == 2) return true;
-	if (order == 3 && operation[4]->existValue(value)) return true;
-	return false;
 }
 string LogicMenu::createVariable(string value)
 {

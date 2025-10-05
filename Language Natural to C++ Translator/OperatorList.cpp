@@ -101,7 +101,7 @@ std::string OperatorList::getValues(std::string value)
 	if (value == "repetir") return "{\n\n}\nwhile()\n";
 	if (value == "mostrar" || value == "imprimir") return "cout <<";
 	if (value == "leer" || value == "ingresar") return "cin >>";
-	if (value == "comenzar") return "int main()\n{\n\n}";
+	if (value == "comenzar") return "int main()\n{\n\n}\n";
 	if (value == "terminar") return "return 0;";
 	return "";
 }
@@ -110,8 +110,6 @@ void OperatorList::generateDefaultValues(std::string data)
 {
 	if (data == "creation")
 	{
-		add("crear");
-		add("variable");
 		add("entero");
 		add("decimal");
 		add("texto");
