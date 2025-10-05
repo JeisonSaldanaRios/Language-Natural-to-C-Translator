@@ -128,6 +128,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="framework.h" />
+    <ClInclude Include="InstructionNode.h" />
     <ClInclude Include="Interface.h" />
     <ClInclude Include="Language Natural to C++ Translator.h" />
     <ClInclude Include="LogicMenu.h" />
@@ -139,6 +140,9 @@
     <ClInclude Include="VariableList.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="InstructionList.cpp" />
+    <ClCompile Include="InstructionList.h" />
+    <ClCompile Include="InstructionNode.cpp" />
     <ClCompile Include="Interface.cpp" />
     <ClCompile Include="Language Natural to C++ Translator.cpp" />
     <ClCompile Include="LogicMenu.cpp" />

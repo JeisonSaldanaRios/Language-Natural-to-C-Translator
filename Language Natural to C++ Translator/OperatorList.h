@@ -6,6 +6,7 @@ private:
 
 public:
 	OperatorList(std::string data);
+	OperatorList();
 	void add(std::string node);
 	bool existValue(std::string value);
 	bool validateInstruction(std::wstring& content);

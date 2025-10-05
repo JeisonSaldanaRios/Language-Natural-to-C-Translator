@@ -8,40 +8,108 @@ LogicMenu::LogicMenu(wstring instructions) : conditions(5)
 	operation[2] = new OperatorList("auxiliar");
 	operation[3] = new OperatorList("condition");
 	operation[4] = new OperatorList("creation");
+	operation[5] = new OperatorList("screen");
+	operation[6] = new OperatorList("execution");
 	resultsByString = "";
+
 	
 }
-bool LogicMenu::isValidText()
+int LogicMenu::getSizeInputText(wstring instruction)
 {
 	wstringstream ss(instructions);
 	wstring line;
 	int count = 0;
 	while (getline(ss, line))
 	{
-		if(!searchByLine(line, count)) return false;
 		count++;
 	}
-	return true;
+	return count;
 }
-bool LogicMenu::searchByLine(wstring line, int count)
+
+void LogicMenu::parseInstructions() {
+	std::wstringstream ss(instructions);
+	std::wstring wline;
+
+
+	while (std::getline(ss, wline)) {
+		string line(wline.begin(), wline.end());
+		istringstream iss(line);
+		string type = getType(line);
+		int priority = getPriority(type);
+		instruction.add(priority, line, type);
+	}
+	instruction.sortByPriority();
+}
+int LogicMenu::getPriority(string type) {
+	if (type == "declaration" || type == "list" || type == "array" || type == "function_call") return 1;
+	if (type == "assignment") return 2;
+	if (type == "condition" || type == "loop") return 3;
+	if (type == "function_definition") return 4;
+	if (type == "output" || type == "input") return 5;
+	if (type == "program_start") return 6;
+	if (type == "program_end") return 7;
+	if (type == "comment") return 8;
+	if (type == "arithmetic") return 9;
+	return 99;
+}
+string LogicMenu::getType(string line) {
+	if (line.find("crear variable") == 0) return "declaration";
+	if (line.find("crear lista") == 0) return "list";
+	if (line.find("crear arreglo") == 0) return "array";
+	if (line.find("asignar valor") == 0) return "assignment";
+	if (line.find("si") == 0 || line.find("sino") == 0) return "condition";
+	if (line.find("mientras") == 0 || line.find("para") == 0 || line.find("repetir") == 0) return "loop";
+	if (line.find("definir funcion") == 0) return "function_definition";
+	if (line.find("llamar funcion") == 0) return "function_call";
+	if (line.find("mostrar") == 0 || line.find("imprimir") == 0) return "output";
+	if (line.find("leer") == 0 || line.find("ingresar") == 0) return "input";
+	if (line.find("comenzar programa") == 0) return "program_start";
+	if (line.find("terminar programa") == 0 || line.find("fin") == 0) return "program_end";
+	if (line.find("comentario") == 0) return "comment";
+	if (line.find("sumar") == 0 || line.find("restar") == 0 || line.find("multiplicar") == 0 || line.find("dividir") == 0) return "arithmetic";
+
+	return "unknown";
+}
+
+
+bool LogicMenu::isValidText() {
+	parseInstructions();
+	InstructionNode* current = instruction.getHead();
+    int index = 0;
+    while (current) {
+        if (!searchByLine(current, index)) return false;
+        current = current->getNext();
+        index++;
+    }
+    return true;
+}
+
+bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 {
-	wstringstream ss(line);
-	wstring word;
+	resultsByString = "";
+	string line = actualLine->getOriginal();
+	stringstream ss(line);
+	string word;
 	int order = 0;
 	bool isNumber = false;
 	int flag = 0;
 	bool staticFlag = false;
 	bool isInOrderWord = false;
+	bool isCreateFunction = false;
+	bool isCall = false;
 
 	while (ss >> word)
 	{
-		string value(word.begin(), word.end());
+		string value = word;
 		if (value.empty()) return false;
 		if (operation[0]->isNumber(value)) isNumber = true;
 		if (operation[0]->isWord(value)) isNumber = false;
 		if(order == 0) flag = searchCategory(value);
+		if (order == 0 && value == "comentario") flag = 7;
+		if (actualLine->getType() == "function_call") isCall = true;
 		if (flag == 0 && order <= 4 && inOrderOperation(order, value))
 		{
+			return true;
 			if (order != 2) setOperations(value, order);
 			order++;
 			flag = 0;
@@ -67,9 +135,52 @@ bool LogicMenu::searchByLine(wstring line, int count)
 			order++;
 			 continue;
 		}
+		if (flag == 5)
+		{
+			if (isShowDataEnd(order, value)) break;
+			continue;
+
+		}
+		if (flag == 6)
+		{
+
+			if (actualLine->getType() == "function_definition") isCreateFunction = true;
+			if (setExecutionCommands(order, value, isCreateFunction, isCall)) break;
+			order++;
+
+			continue;
+
+		}
+		if (flag == 7)
+		{
+			if (order == 0) resultsByString = "//";
+			else resultsByString += " " + value;
+			order++;
+			continue;
+		}
 		return false;
+	} 
+	if (flag == 5)
+	{
+		if (order == 1) return true;
+		resultsByString += "\";";
+		results += resultsByString + "\n";
+		resultsByString = "";
+		return true;
 	}
-	//validar tamaño de cada wea
+	if (isCall)
+	{
+		resultsByString.pop_back();
+		resultsByString.pop_back(); 
+		resultsByString += ")\n";
+	}
+	else if (isCreateFunction)
+	{
+		resultsByString.pop_back();
+		resultsByString += ")\n{\n\n}";
+	}
+	else if (flag == 7) results = "//" + resultsByString;
+	results += resultsByString;
 	return true;
 }
 void LogicMenu::setOperations(string value, int order)
@@ -98,8 +209,8 @@ void LogicMenu::setValues(string value, int order)
 
 int LogicMenu::searchCategory(string value)
 {
-	int notFound = 6;
-	for (int i = 0; i < 5; i++)
+	int notFound = 9;
+	for (int i = 0; i <= 6; i++)
 	{
 		if (operation[i]->existValue(value))
 		{
@@ -142,6 +253,7 @@ bool LogicMenu::InOrderStructure(int &order, string value)
 	if (order == 5 && (operation[0]->isNumber(value) || operation[0]->isWord(value))) {
 		resultsByString += value;
 		conditions.push(resultsByString);
+		resultsByString = "";
 		setCondition();
 		return true;
 	}
@@ -153,6 +265,85 @@ bool LogicMenu::inOrderOperation(int order, string value)
 	if (order == 1 || order == 3) return true;
 	if (order == 2 && value == "y") return true;
 	return false;
+}
+bool LogicMenu::isShowDataEnd(int &order, string value)
+{
+	if (order == 0)
+	{
+		resultsByString = operation[0]->getValues(value);
+		if (value == "mostrar" || value == "imprimir")
+		{
+			order += 2;
+		}
+		if (value == "leer" || value == "ingresar")
+		{
+			order++;;
+		}
+		return false;
+
+	}
+	if (order == 1)
+	{
+		resultsByString += " " + value + ";";
+		results += resultsByString + "\n";
+		resultsByString = "";
+		return true;
+	}
+	if (order > 1)
+	{
+		if (order == 2)
+		{
+			resultsByString += " \"" + value;
+			order++;
+			return false;
+		}
+		resultsByString += " " + value;
+			order++;
+		return false;
+	}
+	return true;
+}
+bool LogicMenu::setExecutionCommands(int order, string value, bool isCreateFunction, bool isCall)
+{
+	OperatorList assistant;
+	if (order > 1 && isCreateFunction)
+	{
+		if (order == 4)
+		{
+			resultsByString.pop_back();
+			resultsByString += "(";
+		}
+		if (order % 2 == 0) assistantResults += value;
+		else
+		{
+			resultsByString += assistant.getValues(value) + " " + assistantResults + ",";
+			assistantResults = "";
+		}
+		return false;
+	}
+	if (order > 1 && isCall)
+	{
+		if (order == 2) resultsByString = value + "(";
+		else if (order > 2) resultsByString += value + ", ";
+		return false;
+	}
+	if (!isCreateFunction && !isCall)
+	{
+		resultsByString = assistant.getValues(value);
+		return true;
+	}
+	return false;
+
+}
+void LogicMenu::createFunction(int order, string value)
+{
+	if (order == 3) resultsByString += value + "(";
+	if (order == 4) resultsByString = createVariable(value) + " " + resultsByString;
+	if (order >= 5)
+	{
+		if (order % 2) resultsByString += createVariable(value) + " ";
+		else resultsByString += value + ",";
+	}
 }
 bool LogicMenu::isCreateVariable(int order, string value)
 {
@@ -168,7 +359,8 @@ string LogicMenu::createVariable(string value)
 	if (value == "entero") return "int";
 	if (value == "texto") return "string";
 	if (value == "booleano") return "bool";
-	return value;
+	if (value == "vacio") return "void";
+	return "";
 }
 wstring LogicMenu::getResultsFile()
 {
@@ -200,39 +392,4 @@ void LogicMenu::setCondition()
 	}
 	results += assistantResults;
 	assistantResults = "";
-}
-
-
-
-
-
-
-
-
-
-
-
-
-int LogicMenu::ValueNotFound()
-{
-	return fail;
-}
-
-
-
-
-
-
-bool LogicMenu::findByText(string text, string value)
-{
-	istringstream stream(text);
-	string line;
-	int numLine = 1;
-	while (getline(stream, line)) {
-		if (line.find(value) == std::string::npos) {
-			return false;
-		}
-		numLine++;
-	}
-	return true;
 }

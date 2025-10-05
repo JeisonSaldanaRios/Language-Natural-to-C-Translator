@@ -7,6 +7,10 @@ OperatorList::OperatorList(std::string data)
 	generateDefaultValues(data);
 
 }
+OperatorList::OperatorList()
+{
+	this->head = nullptr;
+}
 
 void OperatorList::add(std::string value)
 {
@@ -77,6 +81,11 @@ bool OperatorList::isWord(std::string word)
 }
 std::string OperatorList::getValues(std::string value)
 {
+	if (value == "decimal") return "float";
+	if (value == "entero") return "int";
+	if (value == "texto") return "string";
+	if (value == "booleano") return "bool";
+	if (value == "vacio") return "void";
 	if (value == "sumar") return "+";
 	if (value == "restar") return "-";
 	if (value == "multiplicar") return "*";
@@ -90,43 +99,16 @@ std::string OperatorList::getValues(std::string value)
 	if (value == "mientras") return "while()\n{\n\n}\n";
 	if (value == "para") return "for()\n{\n\n}\n";
 	if (value == "repetir") return "{\n\n}\nwhile()\n";
+	if (value == "mostrar" || value == "imprimir") return "cout <<";
+	if (value == "leer" || value == "ingresar") return "cin >>";
+	if (value == "comenzar") return "int main()\n{\n\n}";
+	if (value == "terminar") return "return 0;";
 	return "";
 }
+
 void OperatorList::generateDefaultValues(std::string data)
 {
-	if (data == "operation")
-	{
-		add("sumar");
-		add("restar");
-		add("multiplicar");
-		add("dividir");
-
-
-
-		add("resultado");
-	}
-	else if (data == "structure")
-	{
-		add("mientras");
-		add("repetir");
-		add("hasta");
-		add("para");
-	}
-	else if (data == "auxiliar")
-	{
-		add("a");
-		add("de");
-		add("que");
-
-	}
-	else if (data == "condition")
-	{
-		add("igual");
-		add("diferente");
-		add("mayor");
-		add("menor");
-	}
-	else if (data == "creation")
+	if (data == "creation")
 	{
 		add("crear");
 		add("variable");
@@ -136,6 +118,57 @@ void OperatorList::generateDefaultValues(std::string data)
 		add("caracter");
 		add("booleano");
 	}
-
-
+	else if (data == "assignment")
+	{
+		add("asignar");
+		add("valor");
+		add("total");
+		add("resultado");
+	}
+	else if (data == "operation")
+	{
+		add("sumar");
+		add("restar");
+		add("multiplicar");
+		add("dividir");
+		add("calcular");
+	}
+	else if (data == "condition")
+	{
+		add("si");
+		add("sino");
+		add("igual");
+		add("diferente");
+		add("mayor");
+		add("menor");
+		add("y");
+		add("o");
+	}
+	else if (data == "structure")
+	{
+		add("mientras");
+		add("repetir");
+		add("hasta");
+		add("para");
+	}
+	else if (data == "screen")
+	{
+		add("mostrar");
+		add("imprimir");
+		add("ingresar");
+		add("leer");
+	}
+	else if (data == "execution")
+	{
+		add("comenzar");
+		add("terminar");
+		add("definir");
+		add("llamar");
+	}
+	else if (data == "auxiliar")
+	{
+		add("a");
+		add("de");
+		add("que");
+	}
 }
