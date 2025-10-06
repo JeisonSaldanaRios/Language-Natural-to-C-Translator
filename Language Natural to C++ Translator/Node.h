@@ -4,6 +4,7 @@ class Node {
 private:
 	Node* next;
 	std::string value;
+	bool isStructure;
 
 public:
 	Node();
@@ -11,5 +12,7 @@ public:
 	void setValue(std::string value);
 	Node* getNext();
 	std::string getValue();
+	void setIsStructure(bool isStructure);
+	bool getIsStructure();
 
 };

@@ -12,7 +12,7 @@ LogicMenu::LogicMenu(wstring instructions) : conditions(5)
 	operation[6] = new OperatorList("execution");
 	resultsByString = "";
 
-	
+
 }
 int LogicMenu::getSizeInputText(wstring instruction)
 {
@@ -53,23 +53,30 @@ int LogicMenu::getPriority(string type) {
 	return 99;
 }
 string LogicMenu::getType(string line) {
-	if (line.find("crear variable") == 0) return "declaration";
-	if (line.find("crear lista") == 0) return "list";
-	if (line.find("crear arreglo") == 0) return "array";
-	if (line.find("asignar valor") == 0) return "assignment";
-	if (line.find("si") == 0 || line.find("sino") == 0) return "condition";
-	if (line.find("mientras") == 0 || line.find("para") == 0 || line.find("repetir") == 0) return "loop";
-	if (line.find("definir funcion") == 0) return "function_definition";
-	if (line.find("llamar funcion") == 0) return "function_call";
-	if (line.find("mostrar") == 0 || line.find("imprimir") == 0) return "output";
-	if (line.find("leer") == 0 || line.find("ingresar") == 0) return "input";
-	if (line.find("comenzar programa") == 0) return "program_start";
-	if (line.find("terminar programa") == 0 || line.find("fin") == 0) return "program_end";
-	if (line.find("comentario") == 0) return "comment";
-	if (line.find("sumar") == 0 || line.find("restar") == 0 || line.find("multiplicar") == 0 || line.find("dividir") == 0) return "arithmetic";
+	size_t start = line.find_first_not_of(" \t");
+	if (start == string::npos) return "unknown";
+
+	string trimmed = line.substr(start); 
+
+	if (trimmed.find("crear variable") == 0) return "declaration";
+	if (trimmed.find("crear lista") == 0) return "list";
+	if (trimmed.find("crear arreglo") == 0) return "array";
+	if (trimmed.find("asignar valor") == 0) return "assignment";
+	if (trimmed.find("si") == 0 || trimmed.find("sino") == 0) return "condition";
+	if (trimmed.find("mientras") == 0 || trimmed.find("para") == 0 || trimmed.find("repetir") == 0) return "loop";
+	if (trimmed.find("definir funcion") == 0) return "function_definition";
+	if (trimmed.find("llamar funcion") == 0) return "function_call";
+	if (trimmed.find("mostrar") == 0 || trimmed.find("imprimir") == 0) return "output";
+	if (trimmed.find("leer") == 0 || trimmed.find("ingresar") == 0) return "input";
+	if (trimmed.find("comenzar programa") == 0) return "program_start";
+	if (trimmed.find("terminar programa") == 0 || trimmed.find("fin") == 0) return "program_end";
+	if (trimmed.find("comentario") == 0) return "comment";
+	if (trimmed.find("sumar") == 0 || trimmed.find("restar") == 0 ||
+		trimmed.find("multiplicar") == 0 || trimmed.find("dividir") == 0) return "arithmetic";
 
 	return "unknown";
 }
+
 
 
 bool LogicMenu::isValidText() {
@@ -90,6 +97,7 @@ bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 	string line = actualLine->getOriginal();
 	stringstream ss(line);
 	string word;
+	bool isInside = (line.find('\t') != string::npos);
 	int order = 0;
 	bool isNumber = false;
 	int flag = 0;
@@ -99,6 +107,7 @@ bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 	bool isCall = false;
 	bool isCreateVariable = false;
 	bool isAssignment = false;
+	bool isStructure = false;
 
 	if (actualLine->getType() == "function_call") isCall = true;
 	if (actualLine->getType() == "declaration") isCreateVariable = true;
@@ -114,13 +123,14 @@ bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 		if (order == 0 && value == "comentario") flag = 7;
 		if (flag == 0 && order <= 4 && inOrderOperation(order, value))
 		{
-			if (order != 2) setOperations(value, order);
+			if (order != 2) setOperations(value, order, isInside);
 			order++;
 			flag = 0;
 			continue;
 		}
 		if (flag == 1 && order <= 5 && InOrderStructure(order, value))
 		{
+			isStructure = true;
 			order++;
 			flag = 1;
 			continue;
@@ -149,13 +159,12 @@ bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 		}
 		if (flag == 5)
 		{
-			if (isShowDataEnd(order, value)) break;
+			if (isShowDataEnd(order, value, isInside)) break;
 			continue;
 
 		}
 		if (flag == 6)
 		{
-
 			if (actualLine->getType() == "function_definition") isCreateFunction = true;
 			if (setExecutionCommands(order, value, isCreateFunction, isCall)) break;
 			order++;
@@ -176,7 +185,9 @@ bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 	{
 		if (order == 1) return true;
 		resultsByString += "\";";
-		results += resultsByString + "\n";
+		if (isInside) resultsByString = "\t" + resultsByString;
+		results += resultsByString;
+		codeGenerated.add(resultsByString + "\n", false);
 		resultsByString = "";
 		return true;
 	}
@@ -192,17 +203,20 @@ bool LogicMenu::searchByLine(InstructionNode* actualLine, int count)
 		resultsByString += ")\n{\n\n}";
 	}
 	else if (flag == 7) results = "//" + resultsByString;
+	if (isInside) resultsByString = "\t" + resultsByString;
 	results += resultsByString;
+	codeGenerated.add(resultsByString, isStructure);
 	return true;
 }
-void LogicMenu::setOperations(string value, int order)
+void LogicMenu::setOperations(string value, int order, bool isInside)
 {
 	if (order == 0) resultsByString = operation[0]->getValues(value);
 	if (order == 1) resultsByString = value + " " + resultsByString;
 	if (order == 3)
 	{
-		results += resultsByString + " " + value + "\n";
-		resultsByString = "";
+		if (isInside) resultsByString = "\t" + resultsByString;
+		results += resultsByString;
+		codeGenerated.add(resultsByString + " " + value + "\n", false);
 	}
 }
 void LogicMenu::setValues(string value, int order)
@@ -227,7 +241,7 @@ int LogicMenu::searchCategory(string value)
 	}
 	return notFound;
 }
-bool LogicMenu::InOrderStructure(int &order, string value)
+bool LogicMenu::InOrderStructure(int& order, string value)
 {
 	if (order == 0 && (value == "mientras" || value == "repetir" || value == "para"))
 	{
@@ -247,9 +261,9 @@ bool LogicMenu::InOrderStructure(int &order, string value)
 			return true;
 		}
 	}
-	if (order == 2) 
+	if (order == 2)
 	{
-		resultsByString  += value + " ";
+		resultsByString += value + " ";
 		return true;
 	}
 
@@ -274,7 +288,7 @@ bool LogicMenu::inOrderOperation(int order, string value)
 	if (order == 2 && value == "y") return true;
 	return false;
 }
-bool LogicMenu::isShowDataEnd(int &order, string value)
+bool LogicMenu::isShowDataEnd(int &order, string value, bool isInside)
 {
 	if (order == 0)
 	{
@@ -293,7 +307,9 @@ bool LogicMenu::isShowDataEnd(int &order, string value)
 	if (order == 1)
 	{
 		resultsByString += " " + value + ";";
-		results += resultsByString + "\n";
+		if (isInside) resultsByString = "\t" + resultsByString;
+		results += resultsByString;
+		codeGenerated.add(resultsByString + "\n", false);
 		resultsByString = "";
 		return true;
 	}
@@ -364,6 +380,7 @@ string LogicMenu::createVariable(string value)
 }
 wstring LogicMenu::getResultsFile()
 {
+	results = codeGenerated.getCodeText();
 	wstring ws(results.begin(), results.end());
 	return ws;
 }
@@ -391,5 +408,6 @@ void LogicMenu::setCondition()
 		}
 	}
 	results += assistantResults;
+	codeGenerated.add(assistantResults, true);
 	assistantResults = "";
 }

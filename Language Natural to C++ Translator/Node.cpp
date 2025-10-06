@@ -4,6 +4,7 @@ Node::Node()
 {
 	this->next = nullptr;
 	this->value = "";
+	this->isStructure = false;
 }
 void Node::setNext(Node* next) 
 {
@@ -20,4 +21,12 @@ Node* Node::getNext()
 std::string Node::getValue()
 {
 	return value;
+}
+void Node::setIsStructure(bool isStructure)
+{
+	this->isStructure = isStructure;
+}
+bool Node::getIsStructure()
+{
+	return isStructure;
 }

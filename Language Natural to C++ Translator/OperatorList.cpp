@@ -98,7 +98,7 @@ std::string OperatorList::getValues(std::string value)
 	if (value == "menor") return "<";
 	if (value == "mientras") return "while()\n{\n\n}\n";
 	if (value == "para") return "for()\n{\n\n}\n";
-	if (value == "repetir") return "{\n\n}\nwhile()\n";
+	if (value == "repetir") return "do\n{\n\n}while()\n";
 	if (value == "mostrar" || value == "imprimir") return "cout <<";
 	if (value == "leer" || value == "ingresar") return "cin >>";
 	if (value == "comenzar") return "int main()\n{\n\n}\n";

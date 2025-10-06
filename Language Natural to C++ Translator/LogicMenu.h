@@ -18,6 +18,7 @@ private:
 	string assistantResults;
 	Stack conditions;
 	VariableList variables;
+	VariableList codeGenerated;
 	InstructionList instruction;
 	int sizeInput;
 	int quantityInput;
@@ -30,12 +31,12 @@ public:
 	string getType(string palabra);
 	bool isValidText();
 	bool searchByLine(InstructionNode* actualLine, int count);
-	void setOperations(string value, int order);
+	void setOperations(string value, int order, bool isInside);
 	void setValues(string value, int order);
 	int searchCategory(string value);
 	bool InOrderStructure(int &order, string value);
 	bool inOrderOperation(int order, string value);
-	bool isShowDataEnd(int& order, string value);
+	bool isShowDataEnd(int& order, string value, bool isInside);
 	bool setExecutionCommands(int order, string value, bool isFunction, bool isCall);
 	void createFunction(int order, string value);
 	bool isCreateVariable(int order, string value);
